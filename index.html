@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Courier</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+</head>
+
+<body>
+    <header>
+        <a href="index.html" class="logo">Local<span>Courier</span></a>
+        <ul class="navigation_Bar" id="navigation_Bar">
+            <li><a class="activeLink" href="#banner" onclick="activeLink(this)">Home</a></li>
+            <li><a href="#about" onclick="activeLink(this)">About Us</a></li>
+            <li><a href="#accept" onclick="activeLink(this)">We Accept</a></li>
+            <li><a href="#reject" onclick="activeLink(this)">We Reject</a></li>
+            <li><a href="#conditions" onclick="activeLink(this)">Conditions</a></li>
+        </ul>
+    </header>
+
+    <section class="banner" id="banner">
+        <div class="leftContent">
+            <h2>SMALL <span>PARCEL DELIVERY</span> SERVICE</h2>
+            <p>No time to run around? I’ll handle pickup and delivery for you - within Hyderabad City</p>
+        </div>
+        <div class="rightContent">
+            <div class="requestForm hide" id="trackOrderForm">
+                <h2>Track Your Order</h2>
+
+                <div class="inputFields">
+                    <label>Order Number </label>
+                    <input id="ord_input_track">
+                </div>
+
+                <div class="inputFields">
+                    <label>Mobile Number </label>
+                    <input id="mob_input_track" type="number" maxlength="10">
+                </div>
+                <!-- <p id="avl_msg">Our service is <Span>Available</Span> at your area, Do you want to proceed?</p> -->
+                <p id="trackMsg" class="erMsg hide">Order not found</p>
+                <div class="inputFields">
+                    <button id="trackBtn" onclick="TrackOrder()">Track Order</button>
+                </div>
+
+                <p class="formSwitchLinks">Do you want to <span id="placeOrderLink" onclick="openOrderForm()">Place
+                        order?</span></p>
+            </div>
+
+            <div class="requestForm" id="checkFareForm">
+                <h2>Check Availability</h2>
+                <div class="inputFields">
+                    <label>Pickup Area <span class="reqMark">* </label>
+                    <input oninput="showsuggessions(this)" onblur="hideDelay('dropdownlist',250)" id="pickupInput"
+                        autocomplete="off" onfocus="hide('alertMsg')">
+                </div>
+
+                <div class="inputFields">
+                    <label>Pickup Point <span class="reqMark">*</span></label>
+                    <!-- <input id="pickPointIP"> -->
+                    <select name="pickPointIP" id="pickPointIP">
+                        <option value="--Select--">--Select--</option>
+                    </select>
+                </div>
+
+                <div class="inputFields">
+                    <label>Delivery Area <span class="reqMark">* </label>
+                    <input oninput="showsuggessions(this)" onblur="hideDelay('dropdownlist2',250)" id="deliveryInput"
+                        autocomplete="off" onfocus="hide('alertMsg')">
+                </div>
+
+                <div class="inputFields">
+                    <label>Delivery Point <span class="reqMark">*</span></label>
+                    <!-- <input id="delPointIP"> -->
+                    <select name="delPointIP" id="delPointIP">
+                        <option value="--Select--">--Select--</option>
+                    </select>
+                </div>
+                <div class="inputFields">
+                    <label>Parcel Category <span class="reqMark">*</span></label>
+                    <!-- <input> -->
+                    <select name="parcelCategoryIP" id="parcelCategoryIP" onchange="showOtherInput(this)">
+                        <option value="--Select--">--Select--</option>
+                        <option value="Books/Records">Books/Records</option>
+                        <option value="Documents/Papers">Documents/Papers</option>
+                        <option value="Electronic Gadgets">Electronic Gadgets (Small)</option>
+                        <option value="Personal Accessories">Personal Accessories</option>
+                        <option value="Stationary Items">Stationary Items</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="inputFields hide" id="otherParcelInput">
+                    <label>Other Parcel <span class="reqMark">*</span></label>
+                    <input id="otherParcelInput_IP">
+                </div>
+
+                <!-- <p id="avl_msg">Our service is <Span>Available</Span> at your area, Do you want to proceed?</p> -->
+                <p id="alertMsg" class="erMsg hide">✘ We're not available right now, please try again later.</p>
+
+                <div class="inputFields">
+                    <button id="checkBtn" onclick="checkPrice()">Check</button>
+                </div>
+
+                <p class="formSwitchLinks">Do you want to <span id="trackOrderLink" onclick="openTrackForm()">Track
+                        your Order?</span>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <div class="confirmPopup hide" id="pricePopUp">
+        <div class="confirmContent">
+            <h3 class="popupHeading" id="pricePopUp_Heading">Secunderabad - Gachibowli</h3>
+            <div class="codesBlock">
+                <p id="OrderPlaceMsg" class="copyMsg hide" style="color: green;">Please send
+                    the below code via WhatsApp
+                    to
+                    <span>8367629464</span>
+                    for confirmation.
+                </p>
+                <p id="OrderSelectMsg" class="copyMsg">Select a delivery option below and place order
+                </p>
+
+                <div class="codeItem Normal" onclick="selectDeliveryOption(this)" id="NormalBlock">
+                    <p class="heading">Normal Delivery</p>
+                    <div class="CodeItemContent">
+                        <div class="data">
+                            <p>Charge: <span id="Nd_Price">120</span>/-</p>
+                            <p>ETD: <span id="Nd_Time">2 hours</span></p>
+                        </div>
+                        <div class="code">
+                            <code id="Nd_Code" class="hide">SEC3GCB4N</code>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="codeItem Express" id="ExpressBlock" onclick="selectDeliveryOption(this)">
+                    <p class="heading">Express Delivery</p>
+                    <div class="CodeItemContent">
+                        <div class="data">
+                            <p>Charge: <span id="ExD_Price">120</span>/-</p>
+                            <p>ETD: <span id="ExD_Time">2 hours</span></p>
+                        </div>
+                        <div class="code">
+                            <code id="ExD_Code" class="hide">SEC3EGCB4</code>
+                        </div>
+                    </div>
+                </div>
+
+                <p id="ETANote">Note: ETD (Estimated Time of Delivery) is approximate. Your parcel may arrive earlier
+                    than the
+                    stated time.
+                </p>
+            </div>
+
+            <button onclick="placeOrder(this)" class="disable" id="Copy_SendBtn">Place Request</button>
+            <p class="closeBtn" onclick="closePlaceOrder()">Close</p>
+        </div>
+    </div>
+
+    <div class="confirmPopup hide" id="pricePopUp_NA">
+        <div class="confirmContent">
+            <h3 class="popupHeading" id="pricePopUpNA_Heading">Secunderabad - Gachibowli</h3>
+            <div class="priceInfo hide">
+                <h3>Price : 120/-</h3>
+                <h4 style="font-size: 14px;">Delivery Time: 2 hours</h4>
+            </div>
+
+            <div class="codesBlock">
+                <p id="NA_Msg">Sorry! We're Not Available right Now, Please try again later.</p>
+                <div class="codeItem Normal">
+                    <p class="heading">Normal Delivery</p>
+                    <div class="CodeItemContent">
+                        <div class="data">
+                            <p>Charge: <span id="Nd_Price_NA">120</span>/-</p>
+                            <p>ETD: <span id="Nd_Time_NA">2 hours</span></p>
+                        </div>
+                        <div class="code hide">
+                            <code id="Nd_Code">SEC3GCB4N</code>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="codeItem Express" id="ExpressBlockNA">
+                    <p class="heading">Express Delivery</p>
+                    <div class="CodeItemContent">
+                        <div class="data">
+                            <p>Charge: <span id="ExD_Price_NA">120</span>/-</p>
+                            <p>ETD: <span id="ExD_Time_NA">2 hours</span></p>
+                        </div>
+                        <div class="code hide">
+                            <code id="ExD_Code">SEC3EGCB4</code>
+                        </div>
+                    </div>
+                </div>
+
+                <p id="ETANote">Note: ETD (Estimated Time of Delivery) is approximate. Your parcel may arrive earlier
+                    than the
+                    stated time.
+                </p>
+            </div>
+
+            <button onclick="hide('pricePopUp_NA')">Close</button>
+        </div>
+    </div>
+
+    <div class="confirmPopup hide" id="cancelPopUp">
+        <div class="confirmContent">
+            <img src="images/cancel.png" alt="TickMark">
+            <h3>Cancelled!</h3>
+            <p>Your order has been cancelled. We hope to serve you again soon!
+            </p>
+            <div class="inputFields">
+                <button id="bookAgainBtn" onclick="window.location.reload()">Book Again</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="confirmPopup hide" id="trackingOutput">
+        <div class="confirmContent">
+            <h3 class="popupHeading">Track Order</h3>
+
+            <h3 style="margin-top: 10px;">Order No : <span id="O_Number">LC34SC34</span></h3>
+
+            <div class="dataBlock">
+                <div class="data">
+                    <div class="headings">
+                        <P>Sender:</P>
+                        <p>Recipient:</p>
+                        <p>Delivery Area:</p>
+                        <p>Delivery Point:</p>
+                        <p>Parcel Category:</p>
+                    </div>
+                    <div class="dataItems">
+                        <P id="S_Name">Ram teja</P>
+                        <p id="R_Name">Durga Prasad</p>
+                        <p id="D_Area">Afzalgunj</p>
+                        <p id="D_Point">Towards CBS bus Stop</p>
+                        <p id="P_Category">Papers/Documents</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dataBlock">
+                <div class="data">
+                    <div class="headings">
+                        <p>Date:</p>
+                        <p>Pickup Time:</p>
+                        <p>est. Delivery Time:</p>
+                        <p>Delivery Mode:</p>
+                    </div>
+                    <div class="dataItems">
+                        <p id="date_Track">11/07/2025</p>
+                        <p id="P_Time">12:30 PM</p>
+                        <p id="D_Time">4:00 PM</p>
+                        <p id="D_Mode">Express Delivery</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dataBlock">
+                <!-- <p style="font-weight: bold;">Live Updates</p> -->
+                <h2 id="Track_Status">Order Accepted</h2>
+            </div>
+
+            <button onclick="hide('trackingOutput')">Close</button>
+        </div>
+    </div>
+
+    <div class=" dropdownlist hide" id="dropdownlist">
+        <li>Tarnaka</li>
+        <li>Lalapet</li>
+        <li>Secunderabad</li>
+        <li>Rampally X Roads</li>
+        <li>Kukatpally</li>
+    </div>
+
+    <div class="dropdownlist hide" id="dropdownlist2">
+        <li>Tarnaka</li>
+        <li>Lalapet</li>
+        <li>Secunderabad</li>
+        <li>Rampally X Roads</li>
+        <li>Kukatpally</li>
+    </div>
+
+    <p class="toast hide" id="toast">copied</p>
+
+    <section id="about">
+        <h2 class="sectionTitle">ABOUT US</h2>
+        <p class="aboutContent">At Local Courier, we’re redefining how small parcels move across the city —
+            fast,
+            affordable, and right from your neighborhood. We provide a simple, reliable solution for those who
+            need to
+            send or receive items within the city without the hassle of stepping out. Whether it's a forgotten
+            document,
+            a small package, or a quick pickup for a loved one — we’ve got you covered. Unlike traditional
+            delivery
+            services, we don’t rely on bikes or private vehicles. Instead, we make smart use of publicly
+            available
+            transport to keep things eco-friendly, budget-friendly, and traffic-free. This unique approach helps
+            us
+            offer quick deliveries while minimizing environmental impact. We are driven by community, trust, and
+            transparency. Every delivery is handled with care, and our clear policies ensure a smooth, secure,
+            and
+            reliable experience for all our customers. We offer live delivery updates to keep you informed every
+            step of
+            the way, with simple and upfront pricing that eliminates hidden fees. Our local-first approach
+            allows us to
+            reach your area quickly while understanding your neighborhood better. With responsive customer
+            support and
+            flexible scheduling options, we aim to make your experience seamless from start to finish. So
+            whether you're
+            sending across the lane or across town, Local Courier is your trusted hyperlocal delivery partner —
+            built by
+            locals, for locals.</p>
+    </section>
+
+    <section id="accept">
+        <h2 class="sectionTitle">WHAT WE DELIVER</h2>
+        <div class="itemsContainer">
+            <div class="item">
+                <img src="images/documents.png" alt="Documents Image">
+                <h3>Documents</h3>
+                <p>ID Cards, Bus Passes, Aadhar/Pan Card, Hall Tickets etc.,</p>
+            </div>
+
+            <div class="item">
+                <img src="images/books.jpg" alt="Documents Image">
+                <h3>Books</h3>
+                <p>Note Books, Text Books, Lab Record Books etc.,</p>
+            </div>
+
+            <div class="item">
+                <img src="images/stationaryItems.jpg" alt="Documents Image">
+                <h3>Stationary Items</h3>
+                <p>Pen/Pencils, Erasers, Printouts, Xerox, Gums etc.,</p>
+            </div>
+
+            <div class="item">
+                <img src="images/accesories.jpg" alt="Documents Image">
+                <h3>Accessories</h3>
+                <p>Eye Glasses, Sun Glasses, Watches, Braclets, Chains, Hand Bags, Purse/Wallets</p>
+            </div>
+
+            <div class="item">
+                <img src="images/mobileAcc.jpg" alt="Documents Image">
+                <h3>Electronics</h3>
+                <p>Mobile Chargers, Laptop Chargers, Earphones, Pendrives, Remotes,
+                    Connectors etc.,</p>
+            </div>
+
+            <div class="item" style="opacity: 0;">
+                <img src="images/doc.jpg" alt="Documents Image">
+                <h3>Small Parcels</h3>
+                <p>Any small Size parcels</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="reject">
+        <h2 class="sectionTitle">WHAT WE WON'T DELIVER</h2>
+        <div class="itemsContainer">
+            <div class="item">
+                <img src="images/documents.png" alt="Documents Image">
+                <h3>Cash/Jewellery</h3>
+                <p>Money, Gold chains or Rings,...</p>
+            </div>
+
+            <div class="item">
+                <img src="images/books.jpg" alt="Documents Image">
+                <h3>Alcohol/Tobacco</h3>
+                <p>cigarettes, Alcohol/Wine Bottles,...</p>
+            </div>
+
+            <div class="item">
+                <img src="images/stationaryItems.jpg" alt="Documents Image">
+                <h3>Petroleum</h3>
+                <p>Petrol, Diesel, kerosene oil,...</p>
+            </div>
+
+            <div class="item">
+                <img src="images/accesories.jpg" alt="Documents Image">
+                <h3>Beverages</h3>
+                <p>Water, Cool Drinks and fluid substances,..</p>
+            </div>
+
+            <div class="item">
+                <img src="images/mobileAcc.jpg" alt="Documents Image">
+                <h3>Heavy Duty Tools</h3>
+                <p>Drilling machines, Tool Boxes, Civil Work tools,...</p>
+            </div>
+
+            <div class="item">
+                <img src="images/doc.jpg" alt="Documents Image">
+                <h3>Glass Items</h3>
+                <p>Delicate Valuable Items made of Glass</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="conditions">
+        <h2 class="sectionTitle">TERMS & CONDITIONS</h2>
+        <ul class="conditionsSection">
+            <li>We provide local delivery services within Hyderabad city and some of its sub urban limits for
+                low
+                prices.</li>
+            <li>We do not use private vehicles or bikes for deliveries. </li>
+            <li>All deliveries are carried out through publicly
+                available transport services to ensure efficient and cost-effective operations.</li>
+            <li>Items are delivered to/from pre-agreed locations such as public bus stops or metro stations
+                only.
+                Door-to-door service is not available</li>
+            <li>Orders may be cancelled up to the time specified. No refunds once the cancellation time up or an
+                item is
+                picked up for delivery.</li>
+            <li>We only accept parcels that are lightweight, safe, and clearly declared by the sender.</li>
+            <li>A minimum of 50% payment is required before parcel pickup. Remaining amount must be paid at the
+                time of
+                delivery.</li>
+            <li>If the customer changes the delivery location after pickup, additional charges will apply based
+                on the
+                revised distance.</li>
+            <li>If the receiver is unavailable at the time of delivery, the parcel will be safely held and
+                returned to
+                the sender the next day at no additional cost.</li>
+            <li>If re-delivery to a new location is requested, extra charges will apply.</li>
+            <li>By booking our service, you agree to all the above terms.</li>
+        </ul>
+    </section>
+
+    <footer>
+        <div class="footerContent">
+            <div class="contactInfoFooter">
+                <h3 class="footerInfoHeads">Contact Info</h3>
+                <p>12-1-1/C/32, Lalapet</p>
+                <p>Secunderabad - 500017</p>
+                <p>8367629464, 9154916500</p>
+
+            </div>
+            <div class="siteMap">
+                <h3 class="footerInfoHeads">Site Map</h3>
+                <ul>
+                    <li><a href="#banner" onclick="footerLinks(this)">Home</a></li>
+                    <li><a href="#about" onclick="footerLinks(this)">About Us</a></li>
+                    <li><a href="#accept" onclick="footerLinks(this)">We Accept</a></li>
+                    <li><a href="#reject" onclick="footerLinks(this)">We Reject</a></li>
+                    <li><a href="#conditions" onclick="footerLinks(this)">Conditions</a></li>
+                </ul>
+            </div>
+            <div class="subscribeInput">
+                <h3 class="footerInfoHeads">Subscribe</h3>
+                <p>We will send you the regular updates regarding our website</p>
+                <div class="inputButton">
+                    <input type="email" placeholder="enter your email address" id="emailIdFooter">
+                    <button onclick="subscribedAlert()">Subscribe</button>
+                </div>
+            </div>
+        </div>
+        <div class="footerLabel">
+            <p class="copyrightText">Copyright &copy 2025 Local Courier. All Rights Reserved.</p>
+            <div class="footerImages hide">
+                <a href="https://github.com/itsram175" target="_blank"><img src="images/Icons/githubWhite.png"
+                        alt="githubIcon"></a>
+                <a href="https://twitter.com/itsram175" target="_blank"><img src="images/twitter.png"
+                        alt="twitterIcon"></a>
+                <a href="https://www.instagram.com/itsram175" target="_blank"><img src="images/instagram.png"
+                        alt="instagramIcon"></a>
+                <a href="https://www.facebook.com/itsramteja.1" target="_blank"><img src="images/facebook.png"
+                        alt="facebookIcon"></a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="RT_Helpers.js"></script>
+    <script src="data.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDoJO6lp7s_vnewcL6VsaHhWhgMycOUjcM",
+            authDomain: "local-courier-e33c7.firebaseapp.com",
+            projectId: "local-courier-e33c7",
+            storageBucket: "local-courier-e33c7.firebasestorage.app",
+            messagingSenderId: "348615356784",
+            appId: "1:348615356784:web:7ee9cb3ad3a1267fb09fb5",
+            measurementId: "G-W6YZNPZJSY"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+    </script>
+    <script src="script.js"></script>
+    <script>
+        window.addEventListener('scroll', function () {
+            const header = document.querySelector('header');
+            header.classList.toggle("sticky", window.scrollY > 0);
+        });
+
+        window.addEventListener('load', function () {
+            if (sessionStorage.getItem("LC_OrderNo")) {
+                hide("Avl_Form");
+                show("trackOrderForm");
+                getId("ord_input_track").value = sessionStorage.getItem("LC_OrderNo");
+                sessionStorage.removeItem("LC_OrderNo");
+            }
+        });
+    </script>
+</body>
+
+</html>
