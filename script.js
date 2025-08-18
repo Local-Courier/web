@@ -94,11 +94,6 @@ function showProcessing() {
     <span class="dot"></span>
     <span class="dot"></span>
     <span class="dot"></span>`;
-
-    setTimeout(() => {
-        btn.disabled = false;
-        btn.textContent = "Proceed";
-    }, 30000);
 }
 
 function checkPrice() {
@@ -127,6 +122,7 @@ function checkPrice() {
     }
 
     if (valid) {
+        showProcessing();
         setText('pricePopUpNA_Heading', P_Area + " - " + D_Area);
         setText('pricePopUp_Heading', P_Area + " - " + D_Area);
 
@@ -178,6 +174,9 @@ function checkPrice() {
                     avlAreas.push(data);
                 }
             }).then(() => {
+                getId('checkBtn').disabled = false;
+                getId('checkBtn').textContent = "Check";
+
                 if (dutySts == 0) {
                     show('pricePopUp_NA');
                     hide('pricePopUp');
