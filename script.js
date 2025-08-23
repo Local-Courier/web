@@ -245,7 +245,7 @@ function placeOrder(ref) {
                 if (deliveryMode == "ExpressBlock") {
                     deliveryModeString = "Express";
                 } else if (deliveryMode == "NormalBlock") {
-                    deliveryModeString = "Normal";
+                    deliveryModeString = "Standard";
                 }
 
                 addDataFirebase("onDuty", [P_Area, P_Point, D_Area, D_Point, P_Category, O_Parcel, "Pending", Amount, duration], deliveryModeString);
